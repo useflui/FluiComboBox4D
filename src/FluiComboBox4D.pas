@@ -761,12 +761,12 @@ begin
   end
   else if LIsChecked then
   begin
-    LCanvas.Font.Color := $001B1818;
+    LCanvas.Font.Color := FComboBox.Font.Color;
     LCanvas.Font.Style := [fsBold];
   end
   else
   begin
-    LCanvas.Font.Color := $001B1818;
+    LCanvas.Font.Color := FComboBox.Font.Color;
     LCanvas.Font.Style := [];
   end;
 

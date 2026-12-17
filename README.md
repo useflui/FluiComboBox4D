@@ -5,7 +5,7 @@
 <h1 align="center">FluiComboBox4D</h1>
 
 <p align="center">
-  <strong>Componente moderno de lista suspensa para Delphi VCL, com renderização vetorial em GDI+, busca integrada no dropdown e personalização visual completa.</strong>
+  <strong>Componente moderno de ComboBox e Multi-Select com chips/tags para Delphi VCL, com renderização vetorial GDI+, busca integrada, criação dinâmica de itens e personalização visual completa.</strong>
 </p>
 
 <p align="center">
@@ -20,28 +20,29 @@
 
 ## 🌟 Destaques e Recursos
 
-- 🔎 **Busca integrada:** o dropdown possui um campo de pesquisa que filtra os itens enquanto você digita.
-- 🎨 **Renderização em GDI+:** bordas suaves, cantos arredondados e sombra no popup.
-- 🧩 **Cantos configuráveis:** `Rounding` e `Corners` permitem arredondar apenas os cantos desejados.
-- 🖼️ **Ícones personalizáveis:** `IconDropdown` e `IconSearch` aceitam qualquer imagem (PNG, JPEG, bitmap).
-- 🌈 **Cores completas:** borda, foco, fundo, hover e todas as cores do popup são configuráveis.
-- ⌨️ **Teclado:** navegação pelas setas, `Enter` para selecionar e `Esc` para fechar.
+- 🏷️ **Modo Multi-Seleção com Chips (`SelectionMode = csmMultiple`):** selecione múltiplos itens com checkboxes vetoriais GDI+ no dropdown, remova chips individualmente clicando no `×` (ou via `Backspace`) e limpe tudo em um clique (`ShowClearButton`).
+- ➕ **Criação Dinâmica de Itens (`AllowCreateItems`):** digite um termo novo no campo de busca do dropdown e clique em `+ Adicionar "<item>"` (ou pressione `Enter`) para criar e selecionar o item instantaneamente.
+- 📐 **Auto-ajuste de Altura ou Modo Compacto (`AutoGrowHeight`):** expanda automaticamente em múltiplas linhas (`MinHeight`..`MaxHeight`) ou mantenha linha única com badge `+N` para itens excedentes.
+- 🔎 **Busca integrada (`ShowSearch`):** o dropdown possui um campo de pesquisa com lupa vetorial GDI+ que filtra em tempo real.
+- 🎨 **Renderização GDI+ anti-aliased:** bordas arredondadas perfeitas sem artefatos externos, focus ring suave (`ShowFocusRing`), sombra no popup e seta vetorial que gira ao abrir.
+- 🧩 **Cantos configuráveis:** `Rounding`, `PopupRounding` e `Corners` permitem arredondar todos ou apenas os cantos desejados (incluindo formato pílula).
+- ⌨️ **Teclado:** navegação pelas setas, `Enter`/`Space` para alternar seleção, `Backspace` para remover o último chip e `Esc` para fechar.
 
 ---
 
 ## 🖥️ Projeto Demo
 
 <p align="center">
-  <img src="assets/demo-preview.png" alt="Demonstração interativa do FluiComboBox4D" width="640">
+  <img src="assets/demo-preview.png" alt="Demonstração interativa do FluiComboBox4D" width="850">
 </p>
 
 O repositório inclui uma aplicação VCL interativa em [`demo/`](demo/), no padrão visual **FLUI** (fonte Google Sans e logo oficial):
 
-- Combo padrão com busca no dropdown.
-- Combo personalizado com cantos totalmente arredondados e cor de borda própria.
-- Combo com item já selecionado.
-- Exibe o evento `OnSelect` em tempo real.
-- Compile `demo/DemoComboBox.dpr`. A fonte e a logo são carregadas das pastas `fonts-style` e `assets`.
+- **Seleção Única** com busca e criação dinâmica de novos itens.
+- **Formato Pílula** (`Rounding = 20`) com bordas suaves sem artefatos.
+- **Multi-Seleção Compacta** (`AutoGrowHeight = False`) com chips verdes e contador `+N`.
+- **Multi-Seleção com Chips** (`AutoGrowHeight = True`), checkboxes GDI+ no dropdown, remoção individual no `×` do chip, botão limpar tudo e criação de novas tags.
+- Exibe eventos `OnSelect`, `OnItemAdd`, `OnItemRemove` e `OnItemCreate` em tempo real.
 
 ---
 
@@ -50,7 +51,17 @@ O repositório inclui uma aplicação VCL interativa em [`demo/`](demo/), no pad
 | Propriedade | Tipo | Descrição |
 | --- | --- | --- |
 | `Items` | `TStrings` | Lista de itens exibidos no dropdown. |
-| `ItemIndex` | `Integer` | Índice do item selecionado (`-1` = nenhum). |
+| `SelectedItems` | `TStrings` | Lista de itens selecionados no modo `csmMultiple`. |
+| `SelectionMode` | `TFluiComboSelectionMode` | `csmSingle` (padrão) ou `csmMultiple` (chips selecionáveis). |
+| `AllowCreateItems` | `Boolean` | Permite digitar na busca e adicionar novos itens dinamicamente. |
+| `AutoGrowHeight` | `Boolean` | Expande automaticamente em múltiplas linhas no modo `csmMultiple` (ou exibe `+N` se `False`). |
+| `MinHeight` / `MaxHeight` | `Integer` | Limites de altura quando `AutoGrowHeight = True`. |
+| `MaxSelections` | `Integer` | Limite máximo de itens selecionáveis (`0` = ilimitado). |
+| `ShowSearch` / `ShowClearButton` | `Boolean` | Controla visibilidade da busca no popup e do botão limpar tudo. |
+| `ShowFocusRing` | `Boolean` | Exibe anel de foco suave ao focar ou abrir o dropdown. |
+| `ChipColor` / `ChipTextColor` / `ChipBorderColor` / `ChipRounding` | `TColor` / `Integer` | Personalização completa dos chips no modo multi-seleção. |
+| `ItemIndex` | `Integer` | Índice do item selecionado no modo `csmSingle` (`-1` = nenhum). |
+| `OnItemAdd` / `OnItemRemove` / `OnItemCreate` | `TFluiComboItemEvent` | Disparados ao adicionar, remover ou criar um novo item. |
 | `Placeholder` | `string` | Texto exibido quando nenhum item está selecionado. |
 | `DropDownCount` | `Integer` | Quantidade máxima de itens visíveis no dropdown. |
 | `Rounding` | `Integer` | Raio dos cantos do campo. |
@@ -97,6 +108,13 @@ begin
   LCombo.Items.Add('Argentina');
   LCombo.Items.Add('Portugal');
   LCombo.OnSelect := ComboSelect;
+
+  // Exemplo em modo Multi-Seleção com chips adicionáveis/removíveis:
+  LCombo.SelectionMode := csmMultiple;
+  LCombo.AllowCreateItems := True;
+  LCombo.AutoGrowHeight := True;
+  LCombo.AddSelectedItem('Brasil');
+  LCombo.AddSelectedItem('Portugal');
 end;
 ```
 
